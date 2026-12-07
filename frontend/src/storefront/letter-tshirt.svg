@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" fill="none">
+  <defs>
+    <linearGradient id="fabric" x1="113" y1="94" x2="390" y2="455" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8EF"/>
+      <stop offset="1" stop-color="#F5DABF"/>
+    </linearGradient>
+    <filter id="shadow" x="18" y="52" width="484" height="460" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+      <feOffset dy="12"/>
+      <feColorMatrix values="0 0 0 0 0.059 0 0 0 0 0.239 0 0 0 0 0.227 0 0 0 0.22 0"/>
+      <feBlend in2="SourceGraphic" result="shadow"/>
+      <feBlend in="SourceGraphic" in2="shadow"/>
+    </filter>
+  </defs>
+  <path d="M179 82c18 24 45 37 81 37s63-13 81-37l57 24 72 118-69 43-42-57v224c-63 22-134 22-197 0V210l-42 57-69-43 72-118 56-24Z" fill="url(#fabric)" stroke="#0F3D3A" stroke-width="5" stroke-linejoin="round" filter="url(#shadow)"/>
+  <path d="M215 100c4 30 18 45 45 45s41-15 45-45" stroke="#0F3D3A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M165 226v187m190-187v187" stroke="#D6B894" stroke-width="2" opacity=".72"/>
+  <path d="M202 170h116" stroke="#6C151E" stroke-width="2" opacity=".5"/>
+  <text x="260" y="352" fill="#6C151E" font-family="Georgia,serif" font-size="186" font-weight="700" text-anchor="middle">T</text>
+  <text x="260" y="386" fill="#0F3D3A" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="4" text-anchor="middle">THREADS / 01</text>
+</svg>
