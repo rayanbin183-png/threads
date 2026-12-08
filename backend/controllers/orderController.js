@@ -8,6 +8,7 @@ const { checkoutTotalsForCoupon } = require('../config/checkoutCoupons');
 const { validatePostalAddress } = require('../config/postalCode');
 const { validatePhoneForCountry } = require('../config/phoneValidation');
 const { keyId, isConfigured, razorpayRequest, verifyCheckoutSignature, verifyWebhookSignature: verifyCheckoutWebhook } = require('../config/razorpay');
+const invoicePdf = require('../utils/invoicePdf');
 
 const availableFilter = { isDeleted: false, isPublished: true, isBlocked: false };
 const PAYMENT_HOLD_MS = 15 * 60 * 1000;
@@ -80,37 +81,6 @@ async function withTransaction(work) {
     await session.withTransaction(async () => { result = await work(session); });
     return result;
   } finally { await session.endSession(); }
-}
-
-function invoicePdf(lines) {
-  const clean = (value) => String(value ?? '').normalize('NFKD').replace(/[^\x20-\x7E]/g, '?');
-  const pages = [];
-  for (let index = 0; index < lines.length; index += 40) pages.push(lines.slice(index, index + 40));
-  const objects = [];
-  objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-  const pageIds = pages.map((_, index) => 4 + index * 2);
-  objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`;
-  objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
-  pages.forEach((page, index) => {
-    const pageId = pageIds[index];
-    const contentId = pageId + 1;
-    const commands = ['BT', '/F1 10 Tf', '50 790 Td', '14 TL', ...page.flatMap((line, lineIndex) => [lineIndex ? 'T*' : '', `(${clean(line).slice(0, 110).replace(/[\\()]/g, '\\$&')}) Tj`]).filter(Boolean), 'ET'].join('\n');
-    objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`;
-    objects[contentId] = `<< /Length ${Buffer.byteLength(commands, 'ascii') + 1} >>\nstream\n${commands}\nendstream`;
-  });
-  const parts = [Buffer.from('%PDF-1.4\n', 'ascii')];
-  const offsets = [0];
-  let position = parts[0].length;
-  for (let id = 1; id < objects.length; id += 1) {
-    offsets[id] = position;
-    const part = Buffer.from(`${id} 0 obj\n${objects[id]}\nendobj\n`, 'ascii');
-    parts.push(part);
-    position += part.length;
-  }
-  const xrefOffset = position;
-  const xref = [`xref\n0 ${objects.length}\n`, '0000000000 65535 f \n', ...offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`)].join('');
-  parts.push(Buffer.from(`${xref}trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`, 'ascii'));
-  return Buffer.concat(parts);
 }
 
 async function orderItemsFromCart(cart, session = null) {
@@ -548,27 +518,7 @@ exports.downloadCustomerInvoice = async (req, res, next) => {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Order not found.' });
     const order = await Order.findOne({ _id: req.params.id, customer: req.user._id }).populate('customer', 'name email phone');
     if (!order) return res.status(404).json({ message: 'Order not found.' });
-    const address = order.shippingAddress || {};
-    const lines = [
-      'THREADS - INVOICE',
-      `Invoice / Order ID: ${order.orderNumber}`,
-      `Order date: ${new Date(order.createdAt).toISOString()}`,
-      `Status: ${order.status.replaceAll('_', ' ')}`,
-      `Customer: ${order.customer?.name || 'Customer'} | ${order.customer?.email || ''} | ${order.customer?.phone || ''}`,
-      `Ship to: ${address.recipient || ''}, ${address.line1 || ''} ${address.line2 || ''}`,
-      `${address.city || ''}, ${address.state || ''} ${address.postalCode || ''}, ${address.country || ''}`,
-      `Payment: ${order.paymentMethod === 'razorpay' ? 'Razorpay' : order.paymentMethod === 'wallet' ? 'THREADS wallet' : 'Cash on Delivery'} | ${order.paymentStatus.replaceAll('_', ' ')}`,
-      '',
-      'ITEMS',
-      ...order.items.map((item, index) => `${index + 1}. ${item.name}${item.size ? ` (${item.size})` : ''} x ${item.quantity} @ INR ${Number(item.unitPrice).toFixed(2)} = INR ${Number(item.total).toFixed(2)}`),
-      '',
-      `Subtotal: INR ${Number(order.subtotal).toFixed(2)}`,
-      ...(Number(order.discount || 0) > 0 ? [`Coupon discount${order.couponCode ? ` (${order.couponCode})` : ''}: -INR ${Number(order.discount).toFixed(2)}`] : []),
-      `Shipping: ${order.delivery ? `INR ${Number(order.delivery).toFixed(2)}` : 'Free'}`,
-      `Tax: ${order.tax ? `INR ${Number(order.tax).toFixed(2)}` : 'None'}`,
-      `TOTAL PAYABLE: INR ${Number(order.total).toFixed(2)}`,
-    ];
-    const pdf = invoicePdf(lines);
+    const pdf = invoicePdf(order);
     res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="invoice-${order.orderNumber}.pdf"`, 'Cache-Control': 'private, no-store' });
     res.send(pdf);
   } catch (error) { next(error); }
