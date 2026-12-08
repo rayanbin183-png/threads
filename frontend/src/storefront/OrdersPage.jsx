@@ -30,8 +30,11 @@ export function OrdersPage({ api, go, notify }) {
       const link = document.createElement('a');
       link.href = url;
       link.download = `invoice-${order.orderNumber}.pdf`;
+      link.style.display = 'none';
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(url);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) { notify(error.message); }
     finally { setInvoiceBusyId(''); }
   }
