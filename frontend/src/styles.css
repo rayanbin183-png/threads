@@ -408,6 +408,11 @@ button {
   color: #666;
   margin: 8px 0 16px;
 }
+.otp-code-group { min-width: 0; padding: 0; margin: 0 0 18px; border: 0; }
+.otp-code-group legend { padding: 0; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+.otp-code-inputs { display: flex; gap: 10px; }
+.otp-code-inputs input { width: 44px; height: 48px; padding: 0; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #161616; text-align: center; font: inherit; font-size: 20px; font-weight: 600; }
+.otp-code-inputs input:focus { border-color: #6c151e; outline: 2px solid rgb(108 21 30 / 16%); outline-offset: 1px; }
 .resend button:disabled {
   cursor: not-allowed;
   opacity: 0.55;

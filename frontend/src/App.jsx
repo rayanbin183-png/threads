@@ -334,7 +334,7 @@ export default function App({ googleEnabled }) {
   async function verifyCode(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const code = form.get('code');
+    const code = form.getAll('code').join('');
     if (page === 'reset' && form.get('password') !== form.get('confirmPassword'))
       return notify('Passwords do not match. Please enter the same password in both fields.');
     if (page === 'reset' && resetPassword !== confirmResetPassword)
