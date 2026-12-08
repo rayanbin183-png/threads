@@ -28,6 +28,7 @@ export default function App({ googleEnabled }) {
   const [authChecking, setAuthChecking] = useState(() => Boolean(load('token')));
   const lastAuthRefreshRef = useRef({ token: '', at: 0 });
   const [blockedNotice, setBlockedNotice] = useState(false);
+  const [showSignOutConfirmation, setShowSignOutConfirmation] = useState(false);
   const [toast, setToast] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginPassword, setLoginPassword] = useState('');
@@ -154,7 +155,10 @@ export default function App({ googleEnabled }) {
     other.removeItem('user');
   };
   const signOut = (show = true) => {
-    if (show && !window.confirm('Are you sure you want to sign out?')) return;
+    if (show) {
+      setShowSignOutConfirmation(true);
+      return;
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     sessionStorage.removeItem('token');
@@ -162,7 +166,11 @@ export default function App({ googleEnabled }) {
     setUser(null);
     setToken('');
     go('home');
-    if (show) notify('You are signed out.');
+  };
+  const confirmSignOut = () => {
+    setShowSignOutConfirmation(false);
+    signOut(false);
+    notify('You are signed out.');
   };
 
   useEffect(() => {
@@ -792,6 +800,9 @@ export default function App({ googleEnabled }) {
         blockBusy={blockBusy}
         setPendingBlock={setPendingBlock}
         confirmBlockChange={confirmBlockChange}
+        showSignOutConfirmation={showSignOutConfirmation}
+        setShowSignOutConfirmation={setShowSignOutConfirmation}
+        confirmSignOut={confirmSignOut}
       />
       `r`n{' '}
       {toast && (

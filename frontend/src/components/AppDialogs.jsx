@@ -18,6 +18,9 @@ export function AppDialogs({
   blockBusy,
   setPendingBlock,
   confirmBlockChange,
+  showSignOutConfirmation,
+  setShowSignOutConfirmation,
+  confirmSignOut,
 }) {
   return (
     <>
@@ -175,6 +178,37 @@ export function AppDialogs({
                   : pendingBlock.blocked
                     ? 'Block customer'
                     : 'Unblock customer'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {showSignOutConfirmation && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowSignOutConfirmation(false);
+          }}
+        >
+          <section
+            className="confirm-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="sign-out-title"
+            aria-describedby="sign-out-description"
+          >
+            <span className="confirm-icon warning">!</span>
+            <h2 id="sign-out-title">Sign out?</h2>
+            <p id="sign-out-description">Are you sure you want to sign out of your account?</p>
+            <div className="confirm-actions">
+              <button
+                className="outline-button"
+                onClick={() => setShowSignOutConfirmation(false)}
+              >
+                Stay signed in
+              </button>
+              <button className="black-button" onClick={confirmSignOut}>
+                Sign out
               </button>
             </div>
           </section>
