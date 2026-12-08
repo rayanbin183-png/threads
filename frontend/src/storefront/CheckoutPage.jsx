@@ -3,7 +3,7 @@ import { addressFieldSchemas, addressSchema } from '../validation/authSchemas.js
 import { money, placeholder } from './catalogUtils.js';
 
 const fields = ['label', 'recipient', 'phone', 'line1', 'line2', 'city', 'state', 'postalCode', 'country'];
-const orderKeyStorage = (method) => `threads-pending-order-key-${method}`;
+const orderKeyStorage = (method, couponCode = '') => `threads-pending-order-key-${method}${couponCode ? `-${couponCode}` : ''}`;
 let razorpayScriptPromise;
 
 function loadRazorpayCheckout() {
@@ -23,7 +23,7 @@ const labels = {
   line2: 'Address line 2 (optional)', city: 'City / District', state: 'State', postalCode: 'PIN code', country: 'Country',
 };
 
-export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrderPlaced, items = [], quote }) {
+export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrderPlaced, items = [], quote, coupons = [] }) {
   const [addresses, setAddresses] = useState(user?.addresses || []);
   const [selected, setSelected] = useState(() => user?.addresses?.find((item) => item.isDefault)?._id || user?.addresses?.[0]?._id || '');
   const [editing, setEditing] = useState(null);
@@ -34,6 +34,11 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [walletBalance, setWalletBalance] = useState(0);
   const [pinLookup, setPinLookup] = useState('');
+  const [showCoupons, setShowCoupons] = useState(false);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponTotals, setCouponTotals] = useState(null);
+  const [couponBusy, setCouponBusy] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -53,7 +58,8 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
   const subtotal = Number(quote?.subtotal ?? items.reduce((sum, item) => sum + Number(item.total || 0), 0));
   const delivery = Number(quote?.delivery || 0);
   const tax = Number(quote?.tax || 0);
-  const payable = Number(quote?.total ?? subtotal + delivery + tax);
+  const payable = Number(couponTotals?.total ?? quote?.total ?? subtotal + delivery + tax);
+  const couponDiscount = Number(couponTotals?.discount || 0);
 
   async function lookupPin(event) {
     const input = event.currentTarget;
@@ -128,7 +134,7 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
     if (!selected || placingOrder) return;
     setPlacingOrder(true);
     let awaitingPayment = false;
-    const storageKey = orderKeyStorage(paymentMethod);
+    const storageKey = orderKeyStorage(paymentMethod, appliedCoupon?.code || '');
     let operationKey = '';
     try {
       try {
@@ -136,7 +142,7 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
         localStorage.setItem(storageKey, operationKey);
       } catch { operationKey = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
       if (paymentMethod === 'cod' || paymentMethod === 'wallet') {
-        const result = await api('/customer/orders', { method: 'POST', headers: { 'Idempotency-Key': operationKey }, body: JSON.stringify({ addressId: selected, paymentMethod }) });
+        const result = await api('/customer/orders', { method: 'POST', headers: { 'Idempotency-Key': operationKey }, body: JSON.stringify({ addressId: selected, paymentMethod, couponCode: appliedCoupon?.code || '' }) });
         try { localStorage.removeItem(storageKey); } catch { /* storage can be unavailable */ }
         onOrderPlaced?.();
         notify(result.message || (paymentMethod === 'wallet' ? 'Order paid with your wallet.' : 'Order placed successfully.'));
@@ -147,7 +153,7 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
       const checkout = await api('/customer/orders/razorpay', {
         method: 'POST',
         headers: { 'Idempotency-Key': operationKey },
-        body: JSON.stringify({ addressId: selected }),
+        body: JSON.stringify({ addressId: selected, couponCode: appliedCoupon?.code || '' }),
       });
       if (checkout.alreadyPaid) {
         try { localStorage.removeItem(storageKey); } catch { /* storage can be unavailable */ }
@@ -195,6 +201,34 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
     } finally { if (!awaitingPayment) setPlacingOrder(false); }
   }
 
+  async function applyCoupon(event) {
+    event.preventDefault();
+    if (couponBusy) return;
+    setCouponBusy(true);
+    try {
+      const result = await api('/customer/checkout/coupon', { method: 'POST', body: JSON.stringify({ code: couponInput }) });
+      setAppliedCoupon(result.coupon);
+      setCouponTotals(result);
+      setCouponInput(result.couponCode);
+      notify(`Coupon ${result.couponCode} applied. You save ${money(result.discount)}.`);
+    } catch (error) { notify(error.message); }
+    finally { setCouponBusy(false); }
+  }
+
+  function removeCoupon() {
+    setAppliedCoupon(null);
+    setCouponTotals(null);
+    setCouponInput('');
+    notify('Coupon removed.');
+  }
+
+  function useCouponCode(code) {
+    setCouponInput(code);
+    setAppliedCoupon(null);
+    setCouponTotals(null);
+    setShowCoupons(false);
+  }
+
   return (
     <main className="catalog-page commerce-page checkout-page">
       <div className="catalog-page-heading"><div><span className="eyebrow">CHECKOUT · STEP 1</span><h1>Delivery address</h1><p className="muted">Enter an Indian PIN code to fill and verify the city/district, state, and country.</p></div></div>
@@ -231,6 +265,23 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
         </section>
         <aside className="checkout-order-summary surface" aria-labelledby="checkout-order-heading">
           <h2 id="checkout-order-heading">Your order</h2>
+          <section className="checkout-coupons" aria-label="Available coupons">
+            <button className="checkout-coupons-toggle" type="button" aria-expanded={showCoupons} onClick={() => setShowCoupons((visible) => !visible)}>
+              <span>{showCoupons ? 'Hide available coupons' : 'View available coupons'}</span><span aria-hidden="true">{showCoupons ? '−' : '+'}</span>
+            </button>
+            {showCoupons && (coupons.length ? <div className="checkout-coupon-list">{coupons.map((coupon) => (
+              <article className="checkout-coupon" key={coupon._id}>
+                <div><b>{coupon.discountPercent}% OFF</b><p>{coupon.description || 'Save on your THREADS order.'}</p><small>{Number(coupon.minOrderAmount) ? `On orders above ${money(coupon.minOrderAmount)}` : 'No minimum order'} · Expires {new Date(coupon.expiresAt).toLocaleDateString()}</small></div>
+                <button className="checkout-coupon-code" type="button" onClick={() => useCouponCode(coupon.code)} aria-label={`Use coupon code ${coupon.code}`}>Use {coupon.code}</button>
+              </article>
+            ))}</div> : <p className="muted checkout-coupons-empty">There are no active coupons right now.</p>)}
+            <form className="checkout-coupon-entry" onSubmit={applyCoupon}>
+              <label htmlFor="checkout-coupon-code">Coupon code</label>
+              <div><input id="checkout-coupon-code" type="text" autoComplete="off" maxLength={30} value={couponInput} onChange={(event) => { const value = event.target.value; setCouponInput(value); if (appliedCoupon && value.trim().toUpperCase() !== appliedCoupon.code) { setAppliedCoupon(null); setCouponTotals(null); } }} placeholder="Enter coupon code" />
+                <button className="black-button" type="submit" disabled={couponBusy || !couponInput.trim()}>{couponBusy ? 'Checking…' : 'Apply'}</button></div>
+              {appliedCoupon && <p className="checkout-coupon-applied" role="status">{appliedCoupon.code} applied · You save {money(couponDiscount)} <button className="text-link" type="button" onClick={removeCoupon}>Remove</button></p>}
+            </form>
+          </section>
           {items.length ? <div className="checkout-order-items">{items.map((item) => (
             <article className="checkout-order-item" key={item.id}>
               <img src={item.product?.images?.[0] || placeholder} alt={item.product?.name || 'Unavailable product'} />
@@ -238,7 +289,7 @@ export function CheckoutPage({ api, user, go, notify, onAddressesChange, onOrder
               <strong>{money(item.total)}</strong>
             </article>
           ))}</div> : <p className="muted">Your bag is empty.</p>}
-          <div className="checkout-order-totals"><p><span>Items subtotal</span><b>{money(subtotal)}</b></p><p><span>Shipping</span><span>{delivery === 0 ? 'Free' : money(delivery)}</span></p><p><span>Additional taxes</span><span>{tax === 0 ? 'None' : money(tax)}</span></p><p className="checkout-payable"><b>Final payable amount</b><b>{money(payable)}</b></p></div>
+          <div className="checkout-order-totals"><p><span>Items subtotal</span><b>{money(subtotal)}</b></p>{couponDiscount > 0 && <p className="checkout-discount-line"><span>Coupon discount{appliedCoupon ? ` (${appliedCoupon.code})` : ''}</span><b>−{money(couponDiscount)}</b></p>}<p><span>Shipping</span><span>{delivery === 0 ? 'Free' : money(delivery)}</span></p><p><span>Additional taxes</span><span>{tax === 0 ? 'None' : money(tax)}</span></p><p className="checkout-payable"><b>Final payable amount</b><b>{money(payable)}</b></p></div>
           {quote && <small className="checkout-verified">Prices and stock verified for this order.</small>}
         </aside>
       </div>

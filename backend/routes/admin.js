@@ -4,7 +4,11 @@ const r = require('express').Router(),
   { auth, admin } = require('../middleware/auth');
 const orders = require('../controllers/orderController');
 const inventory = require('../controllers/inventoryController');
+const coupons = require('../controllers/couponController');
 r.use(auth, admin);
+r.get('/coupons', coupons.listAdminCoupons);
+r.post('/coupons', coupons.createCoupon);
+r.patch('/coupons/:id', coupons.setCouponActive);
 r.get('/orders', orders.getAdminOrders);
 r.patch('/orders/:id', orders.updateAdminOrder);
 r.get('/returns', orders.getAdminReturnRequests);

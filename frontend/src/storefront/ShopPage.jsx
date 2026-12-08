@@ -3,6 +3,7 @@ import { finalPrice, money, placeholder } from './catalogUtils.js';
 
 export function ShopPage({
   listing,
+  coupons,
   searchText,
   setSearchText,
   setFilters,
@@ -24,6 +25,13 @@ export function ShopPage({
         </div>
         <span>{listing.total} pieces</span>
       </div>
+      {coupons.length > 0 && <section className="store-coupons" aria-label="Available coupons">
+        <div className="store-coupons-heading"><span className="eyebrow">A LITTLE EXTRA</span><h2>Available coupons</h2></div>
+        <div className="store-coupon-list">{coupons.map((coupon) => <article className="store-coupon-card" key={coupon._id}>
+          <div><b>{coupon.discountPercent}% OFF</b><p>{coupon.description || 'Save on your next THREADS order.'}</p><small>{Number(coupon.minOrderAmount) ? `On orders above ${money(coupon.minOrderAmount)}` : 'No minimum order'} · Expires {new Date(coupon.expiresAt).toLocaleDateString()}</small></div>
+          <span className="store-coupon-code" aria-label={`Coupon code ${coupon.code}`}>{coupon.code}</span>
+        </article>)}</div>
+      </section>}
       <form
         className="shop-search-form"
         onSubmit={(event) => {

@@ -12,6 +12,7 @@ import { WalletPage } from './WalletPage.jsx';
 export function StoreCatalog({ api, page, user, go, notify, onAddressesChange }) {
   const [listing, setListing] = useState({ products: [], total: 0, page: 1, pages: 0 });
   const [categories, setCategories] = useState([]);
+  const [coupons, setCoupons] = useState([]);
   const [searchText, setSearchText] = useState('');
   const [filters, setFilters] = useState({
     search: '',
@@ -54,6 +55,10 @@ export function StoreCatalog({ api, page, user, go, notify, onAddressesChange })
       notify(error.message);
     }
   };
+  useEffect(() => {
+    if (page !== 'shop' && page !== 'checkout') return;
+    api('/catalog/coupons').then((data) => setCoupons(data.coupons || [])).catch((error) => notify(error.message));
+  }, [page]);
   useEffect(() => {
     api('/catalog/categories')
       .then((data) => setCategories(data.categories))
@@ -217,6 +222,7 @@ export function StoreCatalog({ api, page, user, go, notify, onAddressesChange })
     return (
       <ShopPage
         listing={listing}
+        coupons={coupons}
         searchText={searchText}
         setSearchText={setSearchText}
         setFilters={setFilters}
@@ -269,7 +275,7 @@ export function StoreCatalog({ api, page, user, go, notify, onAddressesChange })
     );
   }
   if (page === 'checkout') {
-    return <CheckoutPage api={api} user={user} go={go} notify={notify} onAddressesChange={onAddressesChange} onOrderPlaced={() => { setCart([]); setCheckoutQuote(null); }} items={cart} quote={checkoutQuote} />;
+    return <CheckoutPage api={api} user={user} go={go} notify={notify} onAddressesChange={onAddressesChange} onOrderPlaced={() => { setCart([]); setCheckoutQuote(null); }} items={cart} quote={checkoutQuote} coupons={coupons} />;
   }
   if (page === 'orders') {
     return user ? <OrdersPage api={api} go={go} notify={notify} /> : <main className="catalog-page commerce-page"><p>Sign in to view your orders.</p><button className="black-button" onClick={() => go('login')}>Sign in</button></main>;

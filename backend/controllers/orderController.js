@@ -4,7 +4,7 @@ const Product = require('../models/Product');
 const User = require('../models/User');
 const WalletTransaction = require('../models/WalletTransaction');
 const { adjustStockOnce, hasStockAdjustmentKey } = require('./inventoryController');
-const { calculateCheckoutTotals } = require('../config/checkoutPricing');
+const { checkoutTotalsForCoupon } = require('../config/checkoutCoupons');
 const { validatePostalAddress } = require('../config/postalCode');
 const { validatePhoneForCountry } = require('../config/phoneValidation');
 const { keyId, isConfigured, razorpayRequest, verifyCheckoutSignature, verifyWebhookSignature: verifyCheckoutWebhook } = require('../config/razorpay');
@@ -321,7 +321,8 @@ exports.createOrder = async (req, res, next) => {
         );
         if (!update.modifiedCount) throw Object.assign(new Error('Stock changed before the order could be placed. Please review your cart.'), { status: 409 });
       }
-      const totals = calculateCheckoutTotals(orderItems.reduce((sum, item) => sum + item.total, 0));
+      const applied = await checkoutTotalsForCoupon(orderItems.reduce((sum, item) => sum + item.total, 0), req.body.couponCode, session);
+      const { coupon, ...totals } = applied;
       let walletBalanceAfter = null;
       if (paymentMethod === 'wallet') {
         const debited = await User.findOneAndUpdate(
@@ -340,6 +341,7 @@ exports.createOrder = async (req, res, next) => {
         items: orderItems,
         shippingAddress: address.toObject(),
         ...totals,
+        couponCode: coupon?.code || '',
         stockCommittedAt: new Date(),
         paymentMethod,
         paymentStatus,
@@ -396,7 +398,8 @@ exports.createRazorpayCheckout = async (req, res, next) => {
           const previous = await Order.findOne({ customer: req.user._id, idempotencyKey }).session(session);
           if (previous) return { order: previous, created: false };
           const items = await orderItemsFromCart(req.user.cart, session);
-          const totals = calculateCheckoutTotals(items.reduce((sum, item) => sum + item.total, 0));
+          const applied = await checkoutTotalsForCoupon(items.reduce((sum, item) => sum + item.total, 0), req.body.couponCode, session);
+          const { coupon, ...totals } = applied;
           const created = new Order({
             orderNumber: `TH-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
             idempotencyKey,
@@ -404,6 +407,7 @@ exports.createRazorpayCheckout = async (req, res, next) => {
             items,
             shippingAddress: address.toObject(),
             ...totals,
+            couponCode: coupon?.code || '',
             status: 'payment_pending',
             paymentMethod: 'razorpay',
             paymentStatus: 'pending',
@@ -559,6 +563,7 @@ exports.downloadCustomerInvoice = async (req, res, next) => {
       ...order.items.map((item, index) => `${index + 1}. ${item.name}${item.size ? ` (${item.size})` : ''} x ${item.quantity} @ INR ${Number(item.unitPrice).toFixed(2)} = INR ${Number(item.total).toFixed(2)}`),
       '',
       `Subtotal: INR ${Number(order.subtotal).toFixed(2)}`,
+      ...(Number(order.discount || 0) > 0 ? [`Coupon discount${order.couponCode ? ` (${order.couponCode})` : ''}: -INR ${Number(order.discount).toFixed(2)}`] : []),
       `Shipping: ${order.delivery ? `INR ${Number(order.delivery).toFixed(2)}` : 'Free'}`,
       `Tax: ${order.tax ? `INR ${Number(order.tax).toFixed(2)}` : 'None'}`,
       `TOTAL PAYABLE: INR ${Number(order.total).toFixed(2)}`,

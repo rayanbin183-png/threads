@@ -49,6 +49,8 @@ const schema = new mongoose.Schema({
   items: { type: [itemSchema], required: true },
   shippingAddress: { type: addressSchema, required: true },
   subtotal: { type: Number, required: true, min: 0 },
+  discount: { type: Number, default: 0, min: 0 },
+  couponCode: { type: String, default: '', maxlength: 30 },
   delivery: { type: Number, default: 0, min: 0 },
   tax: { type: Number, default: 0, min: 0 },
   total: { type: Number, required: true, min: 0 },

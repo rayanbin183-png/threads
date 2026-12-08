@@ -6,7 +6,7 @@ export function AdminSidebar({ adminSection, setAdminSection, go, signOut }) {
     ['products', 'Products'],
     ['inventory', 'Inventory'],
     ['orders', 'Orders'],
-    ['coupons', 'Coupons', true],
+    ['coupons', 'Coupons'],
     ['returns', 'Returns & Exchanges'],
     ['customers', 'Customers'],
     ['categories', 'Categories'],

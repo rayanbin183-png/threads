@@ -5,6 +5,7 @@ import { ProductManagement } from './ProductManagement.jsx';
 import { OrderManagement } from './OrderManagement.jsx';
 import { InventoryManagement } from './InventoryManagement.jsx';
 import { ReturnManagement } from './ReturnManagement.jsx';
+import { CouponManagement } from './CouponManagement.jsx';
 
 export function AdminPage({ state, actions }) {
   const { user, admin, adminSection, showCustomerForm, adminError } = state;
@@ -74,6 +75,7 @@ export function AdminPage({ state, actions }) {
         {adminSection === 'orders' && <OrderManagement api={api} notify={notify} />}
         {adminSection === 'inventory' && <InventoryManagement api={api} notify={notify} />}
         {adminSection === 'returns' && <ReturnManagement api={api} notify={notify} />}
+        {adminSection === 'coupons' && <CouponManagement api={api} notify={notify} />}
       </main>
     </div>
   );

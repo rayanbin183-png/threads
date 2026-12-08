@@ -3,6 +3,7 @@ const User = require('../models/User');
 const Product = require('../models/Product');
 const { auth } = require('../middleware/auth');
 const { calculateCheckoutTotals } = require('../config/checkoutPricing');
+const { checkoutTotalsForCoupon } = require('../config/checkoutCoupons');
 
 const STANDARD_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const MAX_CART_ITEMS = 5;
@@ -106,6 +107,17 @@ exports.customerPostCheckoutValidate = async (req, res, next) => {
     next(error);
   }
 
+};
+
+exports.customerPostCheckoutApplyCoupon = async (req, res, next) => {
+  try {
+    const items = await readCart(req.user);
+    if (!items.length || items.some((item) => !item.isValid))
+      return res.status(409).json({ message: 'Review your cart before applying a coupon.' });
+    const subtotal = items.reduce((total, item) => total + item.total, 0);
+    const totals = await checkoutTotalsForCoupon(subtotal, req.body.code);
+    res.json(totals);
+  } catch (error) { next(error); }
 };
 
 exports.customerPostCart = async (req, res, next) => {

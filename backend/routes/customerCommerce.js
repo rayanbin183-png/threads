@@ -8,6 +8,7 @@ router.use(auth);
 router.post('/products/:productId/reviews', controller.customerPostProductsProductIdReviews);
 router.get('/cart', controller.customerGetCart);
 router.post('/checkout/validate', controller.customerPostCheckoutValidate);
+router.post('/checkout/coupon', controller.customerPostCheckoutApplyCoupon);
 router.get('/wallet', wallet.getWallet);
 router.post('/orders', orders.createOrder);
 router.post('/orders/razorpay', orders.createRazorpayCheckout);

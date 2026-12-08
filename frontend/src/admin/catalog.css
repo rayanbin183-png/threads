@@ -328,3 +328,15 @@
     padding: 10px;
   }
 }
+
+.coupon-admin-form .black-button { width: auto; min-width: 150px; }
+.coupon-description-field { grid-column: 1 / -1; }
+.coupon-admin-list { margin-top: 26px; }
+.coupon-admin-list > .admin-catalog-heading { margin-bottom: 14px; }
+.coupon-admin-list > .admin-catalog-heading h2 { margin: 0 0 5px; font-size: 17px; }
+.coupon-code { display: inline-block; padding: 5px 8px; border: 1px dashed #98736d; border-radius: 5px; color: #6c151e; letter-spacing: .06em; }
+.admin-catalog-table td small { display: block; margin-top: 5px; color: #777; }
+@media (max-width: 760px) {
+  .coupon-admin-form .catalog-admin-fields { grid-template-columns: 1fr; }
+  .coupon-description-field { grid-column: auto; }
+}

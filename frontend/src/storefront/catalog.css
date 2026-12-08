@@ -625,6 +625,25 @@
 .customer-cancel-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .checkout-order-summary { padding: 24px; position: sticky; top: 20px; }
 .checkout-order-summary h2 { margin: 0 0 18px; font-size: 16px; }
+.checkout-coupons { margin: -2px 0 18px; border: 1px solid #ead9ca; border-radius: 8px; background: #fff9f2; }
+.checkout-coupons-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border: 0; border-radius: inherit; background: transparent; color: var(--brand-burgundy, #6c151e); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.checkout-coupons-toggle > span:last-child { font-size: 20px; line-height: 1; }
+.checkout-coupon-list { display: grid; gap: 8px; padding: 0 10px 10px; }
+.checkout-coupon { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px dashed rgb(108 21 30 / 38%); border-radius: 7px; background: linear-gradient(120deg, #fff8ef, #f5dabf); }
+.checkout-coupon > div { min-width: 0; }
+.checkout-coupon b { color: var(--brand-burgundy, #6c151e); font-size: 14px; }
+.checkout-coupon p { margin: 4px 0; color: var(--brand-teal, #0f3d3a); font-size: 12px; }
+.checkout-coupon small { color: #626262; font-size: 11px; }
+.checkout-coupon-code { flex: none; padding: 8px 10px; border: 1px solid rgb(108 21 30 / 34%); border-radius: 5px; background: #fffdfa; color: var(--brand-burgundy, #6c151e); font-size: 11px; font-weight: 800; letter-spacing: .06em; cursor: pointer; }
+.checkout-coupons-empty { margin: 0; padding: 0 14px 14px; font-size: 13px; }
+.checkout-coupon-entry { display: grid; gap: 7px; padding: 12px 10px 10px; border-top: 1px solid #ead9ca; }
+.checkout-coupon-entry > label { color: var(--brand-teal, #0f3d3a); font-size: 12px; font-weight: 700; }
+.checkout-coupon-entry > div { display: flex; gap: 8px; }
+.checkout-coupon-entry input { flex: 1 1 auto; min-width: 0; padding: 12px 11px; border: 1px solid #d7c9bd; border-radius: 5px; background: #fff; color: #222; font: inherit; text-transform: uppercase; }
+.checkout-coupon-entry .black-button { flex: none; width: auto; min-height: 36px; padding: 7px 10px; }
+.checkout-coupon-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: #0f5c4c; font-size: 12px; font-weight: 600; }
+.checkout-coupon-applied .text-link { padding: 0; }
+.checkout-discount-line { color: #0f5c4c; }
 .checkout-order-items { display: grid; gap: 15px; }
 .checkout-order-item { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e8e5df; font-size: 11px; }
 .checkout-order-item img { width: 58px; height: 68px; border-radius: 5px; object-fit: cover; background: #eee; }
@@ -660,6 +679,17 @@
 .customer-order-card > footer { font-size: 11px; }
 .order-detail-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; padding: 18px; margin-top: 16px; border: 1px solid #e8e5df; border-radius: 7px; background: #fffdfa; }
 .order-detail-block h3 { margin: 0 0 9px; font-size: 11px; }
+.store-coupons { display: grid; gap: 14px; margin: 0 0 24px; }
+.store-coupons-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; }
+.store-coupons-heading h2 { margin: 5px 0 0; color: var(--brand-teal, #0f3d3a); font-size: 20px; }
+.store-coupon-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.store-coupon-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; padding: 16px; border: 1px dashed rgb(108 21 30 / 38%); border-radius: 8px; background: linear-gradient(120deg, #fff8ef, #f5dabf); }
+.store-coupon-card > div { min-width: 0; }
+.store-coupon-card b { color: var(--brand-burgundy, #6c151e); font-size: 17px; letter-spacing: -.3px; }
+.store-coupon-card p { margin: 5px 0; color: var(--brand-teal, #0f3d3a); font-size: 11px; }
+.store-coupon-card small { color: #626262; font-size: 9px; }
+.store-coupon-code { flex: none; padding: 8px 10px; border: 1px solid rgb(108 21 30 / 34%); border-radius: 5px; background: #fffdfa; color: var(--brand-burgundy, #6c151e); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+@media (max-width: 600px) { .store-coupon-list { grid-template-columns: 1fr; } .store-coupon-card { padding: 13px; } .store-coupon-card b { font-size: 15px; } }
 .order-detail-block p { margin: 0; color: #555; font-size: 11px; line-height: 1.7; }
 .order-detail-products article { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 11px; }
 .order-detail-products article > div { display: grid; gap: 5px; }
