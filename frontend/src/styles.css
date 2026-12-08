@@ -912,7 +912,9 @@ hr {
 .live-store {
   border: 0;
   background: transparent;
+  color: inherit;
   font-size: 9px;
+  text-decoration: none;
 }
 .notification-button {
   border: 0;

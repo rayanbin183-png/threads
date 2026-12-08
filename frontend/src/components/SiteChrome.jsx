@@ -32,13 +32,9 @@ export function SiteHeader({ adminMode, user, admin, setAdmin, go, signOut }) {
           <kbd>⌘K</kbd>
         </form>
         <div className="portal-actions">
-          <button
-            type="button"
-            className="live-store"
-            onClick={() => window.open('/', '_blank', 'noopener,noreferrer')}
-          >
+          <a className="live-store" href="/">
             View Live Store ↗
-          </button>
+          </a>
           <button className="notification-button" aria-label="Notifications">
             ♧
           </button>
