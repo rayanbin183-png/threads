@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { money } from './catalogUtils.js';
-import { OrderDetails } from './OrderDetails.jsx';
+import { OrderDetails, OrderItemImage } from './OrderDetails.jsx';
 
 const statusLabel = (status) => ({ payment_pending: 'Pending', processing: 'Confirmed', shipped: 'Shipped', out_for_delivery: 'Out for Delivery', delivered: 'Delivered', cancelled: 'Cancelled' }[status] || status);
 
@@ -42,7 +42,7 @@ export function OrdersPage({ api, go, notify }) {
     {loading ? <p className="muted">Loading your orders…</p> : filteredOrders.length ? <div className="customer-orders-list">
       {filteredOrders.map((order) => <article className="customer-order-card surface" key={order._id}>
         <header><div><button type="button" className="text-link" aria-expanded={expandedId === order._id} onClick={() => setExpandedId(expandedId === order._id ? '' : order._id)}>Order {order.orderNumber}</button><small>Order date · {new Date(order.createdAt).toLocaleDateString()}</small></div><span className={`order-status status-${order.status}`}>{statusLabel(order.status)}</span></header>
-        <div className="customer-order-items">{order.items.map((item, index) => <div key={`${order._id}-${index}`}><span>{item.name}{item.size ? ` · ${item.size}` : ''} × {item.quantity}</span><b>{money(item.total)}</b></div>)}</div>
+        <div className="customer-order-items">{order.items.map((item, index) => <div className="customer-order-item" key={`${order._id}-${index}`}><OrderItemImage image={item.image} name={item.name} className="order-item-image" /><span className="customer-order-item-name">{item.name}{item.size ? ` · ${item.size}` : ''} × {item.quantity}</span><b>{money(item.total)}</b></div>)}</div>
         <footer><span>Delivering to {order.shippingAddress?.recipient}, {order.shippingAddress?.city}</span><b>Total {money(order.total)}</b></footer>
         <button className="outline-button customer-invoice-button" type="button" disabled={invoiceBusyId === order._id} onClick={() => downloadInvoice(order)}>{invoiceBusyId === order._id ? 'Preparing invoice…' : 'Download invoice (PDF)'}</button>
         {(order.status === 'payment_pending' || order.status === 'processing') && <CancelOrderAction order={order} api={api} notify={notify} onSubmitted={() => setRefresh((value) => value + 1)} />}

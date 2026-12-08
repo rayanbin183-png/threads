@@ -676,6 +676,10 @@
 .status-cancelled { background: #f6e6e4; }
 .customer-order-items { display: grid; gap: 8px; padding: 16px 0; margin: 12px 0; border-block: 1px solid #e8e5df; }
 .customer-order-items > div { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
+.customer-order-items > .customer-order-item { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.order-item-image { width: 54px; height: 64px; border-radius: 5px; object-fit: cover; background: #f0e8df; }
+.order-item-image-fallback { display: grid; place-items: center; color: #6c151e; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
+.customer-order-item-name { min-width: 0; }
 .customer-order-card > footer { font-size: 11px; }
 .order-detail-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; padding: 18px; margin-top: 16px; border: 1px solid #e8e5df; border-radius: 7px; background: #fffdfa; }
 .order-detail-block h3 { margin: 0 0 9px; font-size: 11px; }
@@ -691,7 +695,8 @@
 .store-coupon-code { flex: none; padding: 8px 10px; border: 1px solid rgb(108 21 30 / 34%); border-radius: 5px; background: #fffdfa; color: var(--brand-burgundy, #6c151e); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
 @media (max-width: 600px) { .store-coupon-list { grid-template-columns: 1fr; } .store-coupon-card { padding: 13px; } .store-coupon-card b { font-size: 15px; } }
 .order-detail-block p { margin: 0; color: #555; font-size: 11px; line-height: 1.7; }
-.order-detail-products article { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 11px; }
+.order-detail-products article { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 11px; }
+.order-detail-products .order-item-image { width: 48px; height: 58px; }
 .order-detail-products article > div { display: grid; gap: 5px; }
 .order-detail-products small { color: #777; }
 .order-detail-amounts p { display: flex; justify-content: space-between; gap: 12px; margin: 7px 0; font-size: 11px; }
