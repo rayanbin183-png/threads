@@ -17,9 +17,13 @@ async function sendOtpEmail({ email, code, purpose }) {
     });
 
     const labels = { register: "verify your account", reset: "reset your password", "email-change": "verify your new email" };
+    const configuredFrom = process.env.SMTP_FROM?.trim();
+    const from = !configuredFrom || /example\.com|your-verified-sender/i.test(configuredFrom)
+      ? `THREADS <${process.env.SMTP_USER}>`
+      : configuredFrom;
     try {
       await transporter.sendMail({
-        from: process.env.SMTP_FROM || `THREADS <${process.env.SMTP_USER}>`,
+        from,
         to: email,
         subject: "Your THREADS verification code",
         text: `Your code to ${labels[purpose] || "continue"} is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,

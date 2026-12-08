@@ -24,7 +24,6 @@ const deliveryMode = () =>
   process.env.SMTP_HOST || process.env.OTP_WEBHOOK_URL ? 'email' : 'terminal';
 async function send(email, purpose, payload) {
   const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-  await Otp.deleteMany({ email, purpose });
   const otp = await Otp.create({
     email,
     purpose,
@@ -39,6 +38,7 @@ async function send(email, purpose, payload) {
     await otp.deleteOne();
     throw error;
   }
+  await Otp.deleteMany({ email, purpose, _id: { $ne: otp._id } });
 }
 exports.register = async (req, res, next) => {
   try {
