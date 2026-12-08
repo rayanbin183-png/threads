@@ -332,13 +332,12 @@ export default function App({ googleEnabled }) {
       return notify('Passwords do not match. Please enter the same password in both fields.');
     try {
       if (page === 'verify') {
-        const data = await api('/auth/verify-registration', {
+        await api('/auth/verify-registration', {
           method: 'POST',
           body: JSON.stringify({ email: otpEmail, code }),
         });
-        saveSession(data);
-        goReplace('home');
-        notify('Your account is ready.');
+        go('login');
+        notify('Your account is ready. Please sign in.');
       } else {
         await api('/auth/reset-password', {
           method: 'POST',
