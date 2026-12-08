@@ -165,7 +165,7 @@ export default function App({ googleEnabled }) {
     sessionStorage.removeItem('user');
     setUser(null);
     setToken('');
-    go('home');
+    go('login');
   };
   const confirmSignOut = () => {
     setShowSignOutConfirmation(false);
