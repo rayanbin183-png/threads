@@ -154,6 +154,7 @@ export default function App({ googleEnabled }) {
     other.removeItem('user');
   };
   const signOut = (show = true) => {
+    if (show && !window.confirm('Are you sure you want to sign out?')) return;
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     sessionStorage.removeItem('token');
