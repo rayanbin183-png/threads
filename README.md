@@ -103,6 +103,10 @@ The seed command needs MongoDB running, stores the password as a bcrypt hash, an
 
 Passwords and OTPs are bcrypt hashed. Authentication uses signed JWTs. Admin user listing is newest-first with server-side pagination and search.
 
+## Postman API collection
+
+Import the User and Admin API requests from [`postman/THREADS Store API - User & Admin.postman_collection.json`](postman/THREADS%20Store%20API%20-%20User%20%26%20Admin.postman_collection.json). Choose either the [production environment](postman/THREADS%20-%20Production.postman_environment.json) or [local environment](postman/THREADS%20-%20Local.postman_environment.json); setup steps and request notes are in [`postman/README.md`](postman/README.md). Production requests can modify live store data, so use a dedicated test account and disposable records.
+
 ## Product and category module
 
 After signing in as an administrator, use **Products** and **Categories** in the admin sidebar. Product photos are center-cropped square and resized in the browser before being uploaded directly to Cloudinary; the API stores their secure URLs with product records. Customers can search and filter from **Shop**; their cart and wishlist are stored on their account and require sign-in. Seed a few categories and published products from the admin screens before the customer listing will contain items.
